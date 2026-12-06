@@ -39,15 +39,40 @@ x(t) = s(t) + α·n(t)        α = 0.5
 | Method | Input SNR (dB) | Output SNR (dB) | Improvement (dB) |
 |---|---|---|---|
 | Wavelet denoising | −4.65 | −4.68 | −0.03 |
-| Spectral subtraction | −5.82* | 0.63 | +6.45 |
+| Spectral subtraction | −4.65 | 11.95 | +16.59 |
 | Wiener filtering | −4.65 | **12.50** | **+17.14** |
 
-\* The spectral-subtraction input SNR was computed with a slightly different scaling procedure from the other two methods, so its row should be treated separately. Re-running it with the same reference scaling as the Wiener script is the planned next step for a strictly consistent comparison.
+All three methods are evaluated against the same speech and noise references, so the input SNR is identical.
 
 **Observations**
 - Wavelet denoising gave almost no improvement. The earthquake background is broadband and overlaps the speech, so scale-based denoising is ineffective.
-- Spectral subtraction gave a clear improvement by estimating and removing the noise spectrum.
-- Wiener filtering gave the strongest result, as its smoother, power-based attenuation is gentler than hard magnitude subtraction.
+- Spectral subtraction gave a large improvement (+16.59 dB) by estimating and removing the noise spectrum.
+- Wiener filtering gave the strongest result (+17.14 dB), but only about 0.5 dB ahead of spectral subtraction. Both frequency-domain methods benefit from having the exact noise reference, so the gap between them is small.
+- Both methods operate on a single global FFT with a known noise reference, so these numbers are best-case results.
+
+### Result figures (input on top, output below)
+
+### Mixed Signal
+![Mixed signal](images/mixed_signal.png)
+
+### Wavelet Denoising 
+![Wavelet denoising](images/Wavelet_Result.png)
+
+### Spectral Subtraction
+![Spectral subtraction](images/Spectral_Subtraction_Result.png)
+
+### Weiner Filtering
+![Wiener filtering](images/Wiener_Result.png)
+
+
+### Audio samples
+
+Download or play these from the [`audio/`](audio/) folder:
+
+- [Mixed disaster audio](audio/Mixed_Disaster_Audio.wav): the input used by every method
+- [Wavelet denoising output](audio/Wavelet_Denoised_Distress_Call.wav)
+- [Spectral subtraction output](audio/Spectral_Subtraction_Output.wav)
+- [Wiener filter output](audio/Wiener_Filter_Output.wav)
 
 ## Repository structure
 
@@ -57,6 +82,8 @@ x(t) = s(t) + α·n(t)        α = 0.5
 │   ├── wavelet_denoising.m       % wavelet baseline (also rebuilds the mixture internally)
 │   ├── spectral_subtraction.m
 │   └── wiener_filter.m
+├── audio/                        % source recordings, mixed input and the three processed outputs
+├── images/                       % result figures (.png)
 └── docs/
     └── Project_Report.pdf        % full project report
 ```
@@ -65,33 +92,17 @@ x(t) = s(t) + α·n(t)        α = 0.5
 
 Requires MATLAB with the Signal Processing Toolbox (`resample`) and Wavelet Toolbox (`wdenoise`).
 
-1. Put the audio files (`earthquake_sound.wav`, plus the distress recording) in the same folder as the scripts. The audio files are not included in this repository.
+1. Put `distress_call_final.mp3` and `earthquake_sound.wav` (both provided in `audio/`) in the same folder as the scripts.
 2. Run `signal_mixing.m` (Stage 1). It mixes the distress call with the earthquake segment and saves `Mixed_Disaster_Audio.wav`, which the spectral-subtraction and Wiener scripts load.
 3. Run `wavelet_denoising.m`, `spectral_subtraction.m` and `wiener_filter.m`. Each saves its output `.wav` and prints SNR results.
 
 `signal_mixing.m` uses the same preprocessing as the other scripts (mono conversion, resampling the 48 kHz distress call to 44.1 kHz), so `Mixed_Disaster_Audio.wav` is built from `distress_call_final.mp3` and matches the mixture used by the wavelet, spectral-subtraction and Wiener scripts.
-
-## Results
-
-### Waveforms
-![Mixed disaster audio](images/mixed_audio.png)
-![Wavelet output](images/wavelet_output.png)
-![Spectral subtraction output](images/spectral_output.png)
-![Wiener filter output](images/wiener_output.png)
-
-## Audio samples
-Download or play the files in the [`audio/`](audio/) folder:
-- [Mixed disaster audio](audio/Mixed_Disaster_Audio.wav) (the input used by all methods)
-- [Wavelet output](audio/Denoised_Distress_Call.wav)
-- [Spectral subtraction output](audio/Spectral_Subtraction_Output.wav)
-- [Wiener filter output](audio/Wiener_Filter_Output.wav)
 
 ## Limitations
 
 - Controlled single-channel mixture with a **known** noise reference, so not a blind separation system.
 - Only one distress recording and one earthquake segment at one noise strength.
 - Evaluation is SNR-based; intelligibility and perceptual quality (artefacts, spectral distortion) are not measured.
-- Spectral-subtraction scaling inconsistency noted above.
 
 ## Future work
 
@@ -99,7 +110,6 @@ Download or play the files in the [`audio/`](audio/) folder:
 - Other noise types: alarms, machinery, crowd and structural sounds
 - Blind or semi-blind source separation and real-time processing
 - Additional metrics: MSE, segmental SNR, speech-intelligibility measures
-- Consistent re-evaluation of spectral subtraction using the Wiener reference scaling
 
 ## Author
 
